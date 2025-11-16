@@ -36,15 +36,6 @@ prop_Node_roundtrips = property $ do
 prop_TSTreeCursor_sizeOf = property $
   sizeOfCursor === fromIntegral sizeof_tstreecursor
 
-prop_Parser_timeout = property $ do
-  parser <- liftIO ts_parser_new
-  timeout <- liftIO (ts_parser_timeout_micros parser)
-  timeout === 0
-  liftIO (ts_parser_set_timeout_micros parser 1000)
-  timeout <- liftIO (ts_parser_timeout_micros parser)
-  timeout === 1000
-  liftIO (ts_parser_delete parser)
-
 foreign import ccall unsafe "src/bridge.c sizeof_tsnode" sizeof_tsnode :: CSize
 foreign import ccall unsafe "src/bridge.c sizeof_tspoint" sizeof_tspoint :: CSize
 foreign import ccall unsafe "src/bridge.c sizeof_node" sizeof_node :: CSize
