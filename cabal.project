@@ -1,1 +1,3 @@
-packages: tree-sitter tree-sitter-*
+packages:
+  tree-sitter
+  tree-sitter-go
