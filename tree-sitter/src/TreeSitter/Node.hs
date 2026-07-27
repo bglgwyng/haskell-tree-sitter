@@ -28,6 +28,7 @@ data Node = Node
   , nodeEndByte    :: !Word32
   , nodeChildCount :: !Word32
   , nodeFieldName  :: !CString
+  , nodeField      :: !FieldId
   , nodeIsNamed    :: !CBool
   , nodeIsExtra    :: !CBool
   , nodeIsMissing  :: !CBool
@@ -87,8 +88,9 @@ instance Storable Node where
                            <*> peekStruct
                            <*> peekStruct
                            <*> peekStruct
+                           <*> peekStruct
   {-# INLINE peek #-}
-  poke ptr (Node n t s ep eb c fn nn ne nm) = flip evalStruct ptr $ do
+  poke ptr (Node n t s ep eb c fn f nn ne nm) = flip evalStruct ptr $ do
     pokeStruct n
     pokeStruct t
     pokeStruct s
@@ -96,6 +98,7 @@ instance Storable Node where
     pokeStruct eb
     pokeStruct c
     pokeStruct fn
+    pokeStruct f
     pokeStruct nn
     pokeStruct ne
     pokeStruct nm

@@ -11,6 +11,7 @@ typedef struct Node {
   uint32_t endByte;
   uint32_t childCount;
   const char *fieldName;
+  TSFieldId field;
   bool     isNamed;
   bool     isExtra;
   bool     isMissing;
@@ -24,14 +25,15 @@ void ts_parser_log_to_stderr(TSParser *parser) {
   ts_parser_set_logger(parser, (TSLogger) {.log = log_to_stdout, .payload = NULL});
 }
 
-static inline void ts_node_poke(const char *fieldName, TSNode node, Node *out) {
+static inline void ts_node_poke(TSFieldId field, TSNode node, Node *out) {
   out->node = node;
   out->symbol = ts_node_symbol(node);
   out->type = ts_node_type(node);
   out->endPoint = ts_node_end_point(node);
   out->endByte = ts_node_end_byte(node);
   out->childCount = ts_node_child_count(node);
-  out->fieldName = fieldName;
+  out->fieldName = field ? ts_language_field_name_for_id(ts_node_language(node), field) : NULL;
+  out->field = field;
   out->isNamed = ts_node_is_named(node);
   out->isExtra = ts_node_is_extra(node);
   out->isMissing = ts_node_is_missing(node);
@@ -39,7 +41,7 @@ static inline void ts_node_poke(const char *fieldName, TSNode node, Node *out) {
 
 void ts_node_poke_p(TSNode *node, Node *out) {
   assert(node != NULL);
-  ts_node_poke(NULL, *node, out);
+  ts_node_poke(0, *node, out);
 }
 
 void ts_tree_root_node_p(TSTree *tree, Node *outNode) {
@@ -47,7 +49,7 @@ void ts_tree_root_node_p(TSTree *tree, Node *outNode) {
   assert(outNode != NULL);
   TSNode root = ts_tree_root_node(tree);
   assert(root.id != NULL);
-  ts_node_poke(NULL, root, outNode);
+  ts_node_poke(0, root, outNode);
 }
 
 void ts_node_copy_child_nodes(const TSNode *parentNode, Node *outChildNodes) {
@@ -58,7 +60,7 @@ void ts_node_copy_child_nodes(const TSNode *parentNode, Node *outChildNodes) {
   if (ts_tree_cursor_goto_first_child(&curse)) {
     do {
       TSNode current = ts_tree_cursor_current_node(&curse);
-      ts_node_poke(ts_tree_cursor_current_field_name(&curse), current, outChildNodes);
+      ts_node_poke(ts_tree_cursor_current_field_id(&curse), current, outChildNodes);
       outChildNodes++;
     } while (ts_tree_cursor_goto_next_sibling(&curse));
   }
@@ -100,7 +102,7 @@ bool ts_tree_cursor_current_node_p(const TSTreeCursor *cursor, Node *outNode) {
   assert(outNode != NULL);
   TSNode tsNode = ts_tree_cursor_current_node(cursor);
   if (!ts_node_is_null(tsNode)) {
-    ts_node_poke(ts_tree_cursor_current_field_name(cursor), tsNode, outNode);
+    ts_node_poke(ts_tree_cursor_current_field_id(cursor), tsNode, outNode);
   }
   return false;
 }
@@ -114,9 +116,9 @@ uint32_t ts_tree_cursor_copy_child_nodes(TSTreeCursor *cursor, Node *outChildNod
   if (ts_tree_cursor_goto_first_child(cursor)) {
     do {
       TSNode current = ts_tree_cursor_current_node(cursor);
-      const char *fieldName = ts_tree_cursor_current_field_name(cursor);
-      if (fieldName || (ts_node_is_named(current) && !ts_node_is_extra(current))) {
-        ts_node_poke(fieldName, current, outChildNodes);
+      TSFieldId field = ts_tree_cursor_current_field_id(cursor);
+      if (field || (ts_node_is_named(current) && !ts_node_is_extra(current))) {
+        ts_node_poke(field, current, outChildNodes);
         count++;
         outChildNodes++;
       }
