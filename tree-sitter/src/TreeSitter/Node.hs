@@ -6,7 +6,7 @@ module TreeSitter.Node
 , nodeStartByte
 , TSPoint(..)
 , TSNode(..)
-, FieldId(..)
+, FieldId
 , ts_node_copy_child_nodes
 , ts_node_poke_p
 
@@ -47,8 +47,7 @@ data TSPoint = TSPoint { pointRow :: !Word32, pointColumn :: !Word32 }
 data TSNode = TSNode !Word32 !TSPoint !Word32 !(Ptr ()) !(Ptr ())
   deriving (Show, Eq, Generic)
 
-newtype FieldId = FieldId { getFieldId :: Word16 }
-  deriving (Eq, Ord, Show, Storable)
+type FieldId = Word16
 
 
 -- | 'Struct' is a strict 'Monad' with automatic alignment & advancing, & inferred type.

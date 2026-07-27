@@ -15,6 +15,7 @@ import           Language.Haskell.TH
 import           Language.Haskell.TH.Syntax
 import           System.Directory
 import           System.FilePath.Posix
+import           TreeSitter.Node (FieldId)
 import           TreeSitter.Symbol
 
 -- | A tree-sitter language.
@@ -26,6 +27,8 @@ foreign import ccall unsafe "ts_language_symbol_count" ts_language_symbol_count 
 foreign import ccall unsafe "ts_language_symbol_name" ts_language_symbol_name :: Ptr Language -> TSSymbol -> IO CString
 foreign import ccall unsafe "ts_language_symbol_type" ts_language_symbol_type :: Ptr Language -> TSSymbol -> IO Int
 foreign import ccall unsafe "ts_language_symbol_for_name" ts_language_symbol_for_name :: Ptr Language -> CString -> Int -> Bool -> IO TSSymbol
+foreign import ccall unsafe "ts_language_field_count" ts_language_field_count :: Ptr Language -> IO Word32
+foreign import ccall unsafe "ts_language_field_name_for_id" ts_language_field_name_for_id :: Ptr Language -> FieldId -> IO CString
 
 -- | TemplateHaskell construction of a datatype for the referenced Language.
 mkSymbolDatatype :: Name -> Ptr Language -> Q [Dec]
